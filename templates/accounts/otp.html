@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% block title %}Verify Mobile — SendBill{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+  <div class="row justify-content-center">
+    <div class="col-md-6 col-lg-5">
+      <div class="card animate-slide-up">
+        <div class="card-body p-5 text-center">
+          <div class="mb-4">
+            <i class="bi bi-phone text-primary" style="font-size: 3rem;"></i>
+          </div>
+          <h2 class="fw-bold mb-3">Verify Mobile</h2>
+          <p class="text-muted mb-4">We've sent a 6-digit OTP to <strong>{{ mobile }}</strong>. Please enter it below.</p>
+          
+          <form action="{% url 'verify_otp' %}" method="post">
+            {% csrf_token %}
+            <div class="mb-4">
+              <input type="text" name="otp" class="form-control form-control-lg text-center fw-bold" placeholder="• • • • • •" maxlength="6" required style="letter-spacing: 5px; font-size: 1.5rem">
+            </div>
+            <button type="submit" class="btn btn-primary btn-lg w-100">Verify OTP</button>
+          </form>
+          
+          <div class="mt-4">
+            <a href="{% url 'send_otp' %}" class="text-secondary text-decoration-none"><i class="bi bi-arrow-repeat me-1"></i>Resend OTP</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,245 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard — SendBill{% endblock %}
+
+{% block content %}
+<div class="app-wrapper">
+  <!-- Admin Sidebar -->
+  {% if is_admin %}
+  <aside class="sidebar">
+    <div class="sidebar-section-label">Admin Menu</div>
+    <ul class="sidebar-nav">
+      <li class="nav-item"><a href="{% url 'dashboard' %}" class="nav-link active"><i class="bi bi-grid-fill nav-icon"></i>Dashboard</a></li>
+      <li class="nav-item"><a href="{% url 'customer_list' %}" class="nav-link"><i class="bi bi-people nav-icon"></i>Customers</a></li>
+      <li class="nav-item"><a href="{% url 'customer_dues' %}" class="nav-link"><i class="bi bi-cash-stack nav-icon"></i>Dues & Billing</a></li>
+      <li class="nav-item"><a href="{% url 'customer_updates' %}" class="nav-link"><i class="bi bi-bell nav-icon"></i>Daily Updates</a></li>
+      <li class="nav-item"><a href="{% url 'all_bills' %}" class="nav-link"><i class="bi bi-receipt nav-icon"></i>All Bills</a></li>
+    </ul>
+  </aside>
+  {% endif %}
+
+  <main class="main-content">
+    <div class="container-fluid">
+      <div class="page-header d-flex justify-content-between align-items-center">
+        <div>
+          <h1 class="page-title-gradient">Dashboard</h1>
+          <p>Welcome back, {{ user.full_name }}!</p>
+        </div>
+        {% if not is_admin %}
+        <div class="d-flex gap-2">
+          <a href="{% url 'request_extra' %}" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i>Extra Milk</a>
+          <a href="{% url 'cancel_delivery' %}" class="btn btn-outline-primary"><i class="bi bi-x-lg me-1"></i>Cancel Today</a>
+        </div>
+        {% endif %}
+      </div>
+
+      {% if is_admin %}
+      <!-- ================= ADMIN DASHBOARD ================= -->
+      <div class="row g-4 mb-4">
+        <div class="col-md-4">
+          <div class="stat-card">
+            <div class="stat-icon" style="background:rgba(108,99,255,0.15);color:var(--primary)"><i class="bi bi-people-fill"></i></div>
+            <div class="stat-value">{{ total_customers }}</div>
+            <div class="stat-label">Active Customers</div>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="stat-card">
+            <div class="stat-icon" style="background:rgba(0,212,170,0.15);color:var(--secondary)"><i class="bi bi-droplet-fill"></i></div>
+            <div class="stat-value">{{ today_total_qty }} L</div>
+            <div class="stat-label">Today's Delivery Qty</div>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="stat-card">
+            <div class="stat-icon" style="background:rgba(255,179,71,0.15);color:var(--warning)"><i class="bi bi-currency-rupee"></i></div>
+            <div class="stat-value">₹{{ today_total_amount }}</div>
+            <div class="stat-label">Today's Expected Revenue</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="row g-4">
+        <!-- Customers with Dues -->
+        <div class="col-lg-6">
+          <div class="card h-100">
+            <div class="card-header d-flex justify-content-between align-items-center">
+              <span><i class="bi bi-exclamation-circle text-warning me-2"></i>Pending Dues</span>
+              <a href="{% url 'customer_dues' %}" class="btn btn-sm btn-outline-primary">View All</a>
+            </div>
+            <div class="card-body p-0">
+              <div class="table-responsive">
+                <table class="table table-hover table-borderless mb-0">
+                  <thead class="bg-dark text-muted">
+                    <tr>
+                      <th>Customer</th>
+                      <th class="text-end">Due Amount</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {% for c in customers_with_dues|slice:":5" %}
+                    <tr>
+                      <td>
+                        <div class="d-flex align-items-center">
+                          <div class="avatar-placeholder me-3" style="width:32px;height:32px;font-size:0.9rem">
+                            {{ c.first_name|default:c.username|make_list|first|upper }}
+                          </div>
+                          <div>
+                            <div class="fw-bold">{{ c.full_name }}</div>
+                            <div class="text-muted" style="font-size:0.75rem">{{ c.mobile }}</div>
+                          </div>
+                        </div>
+                      </td>
+                      <td class="text-end fw-bold text-danger">₹{{ c.total_due }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="2" class="text-center py-4 text-muted">No pending dues</td></tr>
+                    {% endfor %}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Today's Updates -->
+        <div class="col-lg-6">
+          <div class="card h-100">
+            <div class="card-header d-flex justify-content-between align-items-center">
+              <span><i class="bi bi-bell text-primary me-2"></i>Today's Requests</span>
+              <a href="{% url 'customer_updates' %}" class="btn btn-sm btn-outline-primary">View All</a>
+            </div>
+            <div class="card-body p-0">
+              <ul class="list-group list-group-flush">
+                {% for update in updates|slice:":5" %}
+                <li class="list-group-item bg-transparent border-light py-3">
+                  <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                      <div class="fw-bold">{{ update.customer.full_name }}</div>
+                      <div class="text-muted small">{{ update.message }}</div>
+                    </div>
+                    {% if update.is_approved %}
+                      <span class="badge bg-primary">+{{ update.qty }} L</span>
+                    {% else %}
+                      <span class="badge bg-danger">Cancelled</span>
+                    {% endif %}
+                  </div>
+                </li>
+                {% empty %}
+                <li class="list-group-item bg-transparent text-center py-4 text-muted border-0">No extra requests today</li>
+                {% endfor %}
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {% else %}
+      <!-- ================= CUSTOMER DASHBOARD ================= -->
+      <div class="row g-4 mb-4">
+        <div class="col-lg-4">
+          <!-- Wallet Card -->
+          <div class="wallet-display h-100 d-flex flex-column justify-content-center">
+            <div class="text-uppercase fw-bold text-muted mb-2" style="letter-spacing:1px;font-size:0.8rem">Wallet Balance</div>
+            <div class="wallet-amount mb-2">₹{{ user.wallet }}</div>
+            <p class="text-muted small mb-0">Prepaid balance for daily deductions</p>
+          </div>
+        </div>
+        
+        <div class="col-lg-8">
+          <div class="row g-4 h-100">
+            <div class="col-md-6">
+              <div class="stat-card h-100">
+                <div class="stat-icon" style="background:rgba(255,107,107,0.15);color:var(--accent)"><i class="bi bi-exclamation-triangle-fill"></i></div>
+                <div class="stat-value text-danger">₹{{ user.total_due }}</div>
+                <div class="stat-label">Total Outstanding Due</div>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="stat-card h-100">
+                <div class="stat-icon" style="background:rgba(0,212,170,0.15);color:var(--secondary)"><i class="bi bi-droplet-fill"></i></div>
+                <div class="stat-value">{{ user.regular_qty }} L</div>
+                <div class="stat-label">Daily Regular Quantity</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="row g-4">
+        <!-- Recent Deliveries -->
+        <div class="col-lg-8">
+          <div class="card h-100">
+            <div class="card-header d-flex justify-content-between align-items-center">
+              <span><i class="bi bi-clock-history me-2"></i>Recent Deliveries</span>
+              <a href="{% url 'transactions' %}" class="btn btn-sm btn-outline-primary">View History</a>
+            </div>
+            <div class="card-body p-0">
+              <div class="table-responsive">
+                <table class="table table-hover table-borderless mb-0">
+                  <thead class="bg-dark text-muted">
+                    <tr>
+                      <th>Date</th>
+                      <th>Qty (L)</th>
+                      <th>Amount</th>
+                      <th>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {% for record in recent_records %}
+                    <tr>
+                      <td>{{ record.created_at|date:"M d, Y" }}</td>
+                      <td class="fw-bold">{{ record.qty }}</td>
+                      <td>₹{{ record.amount }}</td>
+                      <td><span class="badge bg-{{ record.status_badge_color }}">{{ record.status_display }}</span></td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="4" class="text-center py-4 text-muted">No recent deliveries</td></tr>
+                    {% endfor %}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Latest Bill -->
+        <div class="col-lg-4">
+          <div class="card h-100">
+            <div class="card-header"><i class="bi bi-receipt me-2"></i>Latest Bill</div>
+            <div class="card-body">
+              {% if latest_bill %}
+                <div class="text-center mb-4">
+                  <div class="fs-1 fw-bold text-primary mb-1">₹{{ latest_bill.due }}</div>
+                  <span class="badge bg-{{ latest_bill.status_badge_color }} px-3 py-2">{{ latest_bill.get_status_display }}</span>
+                </div>
+                <ul class="list-group list-group-flush mb-4">
+                  <li class="list-group-item bg-transparent d-flex justify-content-between border-light px-0">
+                    <span class="text-muted">Month</span>
+                    <span class="fw-bold">{{ latest_bill.created_at|date:"F Y" }}</span>
+                  </li>
+                  <li class="list-group-item bg-transparent d-flex justify-content-between border-light px-0">
+                    <span class="text-muted">Total Qty</span>
+                    <span class="fw-bold">{{ latest_bill.total_qty }} L</span>
+                  </li>
+                  <li class="list-group-item bg-transparent d-flex justify-content-between border-light px-0">
+                    <span class="text-muted">Total Bill</span>
+                    <span class="fw-bold">₹{{ latest_bill.total_bill }}</span>
+                  </li>
+                </ul>
+                <a href="{% url 'payment_history' %}" class="btn btn-outline-primary w-100">All Bills</a>
+              {% else %}
+                <div class="text-center py-5 text-muted">
+                  <i class="bi bi-file-earmark-x mb-3 d-block" style="font-size:3rem;opacity:0.5"></i>
+                  <p>No bills generated yet.</p>
+                </div>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      </div>
+      {% endif %}
+
+    </div>
+  </main>
+</div>
+{% endblock %}

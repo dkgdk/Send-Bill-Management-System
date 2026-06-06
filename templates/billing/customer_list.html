@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+{% block title %}Customers — SendBill{% endblock %}
+
+{% block content %}
+<div class="app-wrapper">
+  <!-- Admin Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-section-label">Admin Menu</div>
+    <ul class="sidebar-nav">
+      <li class="nav-item"><a href="{% url 'dashboard' %}" class="nav-link"><i class="bi bi-grid-fill nav-icon"></i>Dashboard</a></li>
+      <li class="nav-item"><a href="{% url 'customer_list' %}" class="nav-link active"><i class="bi bi-people nav-icon"></i>Customers</a></li>
+      <li class="nav-item"><a href="{% url 'customer_dues' %}" class="nav-link"><i class="bi bi-cash-stack nav-icon"></i>Dues & Billing</a></li>
+      <li class="nav-item"><a href="{% url 'customer_updates' %}" class="nav-link"><i class="bi bi-bell nav-icon"></i>Daily Updates</a></li>
+      <li class="nav-item"><a href="{% url 'all_bills' %}" class="nav-link"><i class="bi bi-receipt nav-icon"></i>All Bills</a></li>
+    </ul>
+  </aside>
+
+  <main class="main-content">
+    <div class="container-fluid">
+      <div class="page-header d-flex justify-content-between align-items-end flex-wrap gap-3">
+        <div>
+          <h1 class="page-title-gradient">Customers</h1>
+          <p>List of all registered customers</p>
+        </div>
+        <a href="{% url 'signup' %}" class="btn btn-primary"><i class="bi bi-person-plus me-1"></i>Add Customer</a>
+      </div>
+
+      <div class="card">
+        <div class="card-body p-0">
+          <div class="table-responsive">
+            <table class="table table-hover mb-0 align-middle">
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Mobile</th>
+                  <th>Daily Qty</th>
+                  <th>Rate</th>
+                  <th>Wallet</th>
+                  <th>Status</th>
+                  <th class="text-end">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for customer in customers %}
+                <tr>
+                  <td>
+                    <div class="fw-bold">{{ customer.full_name }}</div>
+                    <div class="text-muted small">{{ customer.email }}</div>
+                  </td>
+                  <td>{{ customer.mobile }}</td>
+                  <td>{{ customer.regular_qty }} L</td>
+                  <td>₹{{ customer.rate }}</td>
+                  <td class="fw-bold text-success">₹{{ customer.wallet }}</td>
+                  <td>
+                    {% if customer.status %}
+                      <span class="badge bg-success">Active</span>
+                    {% else %}
+                      <span class="badge bg-danger">Inactive</span>
+                    {% endif %}
+                  </td>
+                  <td class="text-end">
+                    <a href="{% url 'toggle_customer_status' customer.id %}" onclick="return confirm('Are you sure you want to change the status of this customer?');" class="btn btn-sm {% if customer.status %}btn-outline-danger{% else %}btn-outline-success{% endif %} me-1" title="Toggle Status">
+                      {% if customer.status %}Deactivate{% else %}Activate{% endif %}
+                    </a>
+                    <a href="{% url 'customer_detail' customer.id %}" class="btn btn-sm btn-outline-primary">
+                      <i class="bi bi-eye"></i> View
+                    </a>
+                  </td>
+                </tr>
+                {% empty %}
+                <tr>
+                  <td colspan="7" class="text-center py-5 text-muted">No customers found.</td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+</div>
+{% endblock %}

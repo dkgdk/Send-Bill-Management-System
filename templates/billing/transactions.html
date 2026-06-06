@@ -1,0 +1,96 @@
+{% extends 'base.html' %}
+{% block title %}Transaction History — SendBill{% endblock %}
+
+{% block content %}
+<div class="app-wrapper">
+  <div class="main-content">
+    <div class="container-fluid">
+      <div class="page-header d-flex justify-content-between align-items-end flex-wrap gap-3">
+        <div>
+          <h1 class="page-title-gradient">Delivery History</h1>
+          <p>View your daily milk delivery records</p>
+        </div>
+        
+        <!-- Filter Form -->
+        <form method="get" class="d-flex gap-2 align-items-center bg-card p-2 rounded-3 border border-light">
+          <select name="month" class="form-select form-select-sm" style="width:140px">
+            {% for m_num, m_name in months %}
+              <option value="{{ m_num }}" {% if m_num == selected_month %}selected{% endif %}>{{ m_name }}</option>
+            {% endfor %}
+          </select>
+          <select name="year" class="form-select form-select-sm" style="width:100px">
+            {% for y in years %}
+              <option value="{{ y }}" {% if y == selected_year %}selected{% endif %}>{{ y }}</option>
+            {% endfor %}
+          </select>
+          <button type="submit" class="btn btn-primary btn-sm"><i class="bi bi-search"></i></button>
+        </form>
+      </div>
+
+      <!-- Summary Cards -->
+      <div class="row g-4 mb-4">
+        <div class="col-md-4">
+          <div class="stat-card py-3">
+            <div class="stat-label mt-0 mb-1">Total Bill</div>
+            <div class="stat-value text-primary fs-3">₹{{ total_bill }}</div>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="stat-card py-3">
+            <div class="stat-label mt-0 mb-1">Total Paid</div>
+            <div class="stat-value text-success fs-3">₹{{ total_paid }}</div>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="stat-card py-3">
+            <div class="stat-label mt-0 mb-1">Total Due</div>
+            <div class="stat-value text-danger fs-3">₹{{ total_due }}</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Table -->
+      <div class="card">
+        <div class="card-body p-0">
+          <div class="table-responsive">
+            <table class="table table-hover mb-0">
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Quantity</th>
+                  <th>Amount</th>
+                  <th>Paid</th>
+                  <th>Due</th>
+                  <th>Status</th>
+                  <th>Message</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for record in records %}
+                <tr>
+                  <td>{{ record.created_at|date:"M d, Y" }}</td>
+                  <td class="fw-bold">{{ record.qty }} L</td>
+                  <td>₹{{ record.amount }}</td>
+                  <td class="text-success">₹{{ record.paid }}</td>
+                  <td class="text-danger">₹{{ record.due }}</td>
+                  <td><span class="badge bg-{{ record.status_badge_color }}">{{ record.status_display }}</span></td>
+                  <td class="text-muted small text-truncate" style="max-width:200px" title="{{ record.message }}">{{ record.message }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                  <td colspan="7" class="text-center py-5 text-muted">
+                    <i class="bi bi-inbox fs-1 mb-2 d-block opacity-50"></i>
+                    No delivery records found for this month.
+                  </td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+{% endblock %}

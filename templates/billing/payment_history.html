@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+{% block title %}Payment History — SendBill{% endblock %}
+
+{% block content %}
+<div class="app-wrapper">
+  <div class="main-content">
+    <div class="container-fluid">
+      <div class="page-header">
+        <h1 class="page-title-gradient">Monthly Bills</h1>
+        <p>History of all finalized monthly bills</p>
+      </div>
+
+      <div class="row g-4">
+        {% for bill in bills %}
+        <div class="col-md-6 col-lg-4">
+          <div class="card h-100 animate-slide-up">
+            <div class="card-header d-flex justify-content-between align-items-center">
+              <span class="fw-bold">{{ bill.created_at|date:"F Y" }}</span>
+              <span class="badge bg-{{ bill.status_badge_color }}">{{ bill.get_status_display }}</span>
+            </div>
+            <div class="card-body">
+              <div class="text-center mb-3">
+                <div class="text-muted small text-uppercase mb-1">Amount Due</div>
+                <div class="fs-2 fw-bold {% if bill.due > 0 %}text-danger{% else %}text-success{% endif %}">
+                  ₹{{ bill.due }}
+                </div>
+              </div>
+              
+              <ul class="list-group list-group-flush small">
+                <li class="list-group-item bg-transparent d-flex justify-content-between border-light px-0">
+                  <span class="text-muted">Period</span>
+                  <span>{{ bill.from_date|date:"M d" }} - {{ bill.to_date|date:"M d" }}</span>
+                </li>
+                <li class="list-group-item bg-transparent d-flex justify-content-between border-light px-0">
+                  <span class="text-muted">Total Qty</span>
+                  <span class="fw-bold">{{ bill.total_qty }} L</span>
+                </li>
+                <li class="list-group-item bg-transparent d-flex justify-content-between border-light px-0">
+                  <span class="text-muted">Total Bill</span>
+                  <span class="fw-bold">₹{{ bill.total_bill }}</span>
+                </li>
+                <li class="list-group-item bg-transparent d-flex justify-content-between border-light px-0">
+                  <span class="text-muted">Paid</span>
+                  <span class="fw-bold text-success">₹{{ bill.paid }}</span>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        {% empty %}
+        <div class="col-12 text-center py-5">
+          <i class="bi bi-receipt mb-3 text-muted" style="font-size: 3rem;"></i>
+          <h3 class="text-muted">No Bills Yet</h3>
+          <p class="text-muted">Your finalized monthly bills will appear here.</p>
+        </div>
+        {% endfor %}
+      </div>
+
+    </div>
+  </div>
+</div>
+{% endblock %}

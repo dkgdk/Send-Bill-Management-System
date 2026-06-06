@@ -1,0 +1,108 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}My Profile — SendBill{% endblock %}
+
+{% block content %}
+<div class="app-wrapper">
+  <div class="main-content">
+    <div class="container-fluid">
+      <div class="page-header">
+        <h1 class="page-title-gradient">My Profile</h1>
+        <p>Update your personal information and delivery preferences</p>
+      </div>
+
+      <div class="row">
+        <div class="col-lg-4 mb-4">
+          <!-- Profile Summary Card -->
+          <div class="card text-center h-100">
+            <div class="card-body">
+              <div class="mb-3">
+                {% if user.profile_image %}
+                  <img src="{{ user.profile_image.url }}" class="avatar" width="120" height="120" alt="Profile">
+                {% else %}
+                  <div class="avatar-placeholder mx-auto" style="width:120px;height:120px;font-size:2rem">
+                    {{ user.first_name|default:user.username|make_list|first|upper }}
+                  </div>
+                {% endif %}
+              </div>
+              <h3 class="mb-1 fw-bold">{{ user.full_name }}</h3>
+              <p class="text-muted mb-3">{{ user.email }}</p>
+              
+              <div class="d-flex justify-content-center gap-2 mb-4">
+                {% if user.status %}
+                  <span class="badge bg-success"><i class="bi bi-check-circle me-1"></i>Active</span>
+                {% else %}
+                  <span class="badge bg-danger"><i class="bi bi-x-circle me-1"></i>Inactive</span>
+                {% endif %}
+                
+                {% if user.is_verified %}
+                  <span class="badge bg-primary"><i class="bi bi-phone me-1"></i>Verified</span>
+                {% else %}
+                  <a href="{% url 'send_otp' %}" class="badge bg-warning text-dark text-decoration-none"><i class="bi bi-exclamation-triangle me-1"></i>Verify Mobile</a>
+                {% endif %}
+              </div>
+
+              <div class="text-start">
+                <div class="divider"></div>
+                <div class="d-flex justify-content-between mb-2">
+                  <span class="text-secondary">Rate:</span>
+                  <span class="fw-bold">₹{{ user.rate }}/L</span>
+                </div>
+                <div class="d-flex justify-content-between mb-2">
+                  <span class="text-secondary">Daily Qty:</span>
+                  <span class="fw-bold">{{ user.regular_qty }} L</span>
+                </div>
+                <div class="d-flex justify-content-between">
+                  <span class="text-secondary">Billing:</span>
+                  <span class="fw-bold text-capitalize">{{ user.pay_based }}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-lg-8 mb-4">
+          <!-- Edit Profile Form -->
+          <div class="card h-100">
+            <div class="card-header"><i class="bi bi-pencil-square me-2"></i>Edit Details</div>
+            <div class="card-body">
+              <form method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+                <div class="row g-3">
+                  <div class="col-md-6">
+                    <label class="form-label">First Name</label>
+                    {{ form.first_name }}
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label">Last Name</label>
+                    {{ form.last_name }}
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label">Email</label>
+                    {{ form.email }}
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label">Mobile</label>
+                    {{ form.mobile }}
+                  </div>
+                  <div class="col-12">
+                    <label class="form-label">Address</label>
+                    {{ form.address }}
+                  </div>
+                  <div class="col-12">
+                    <label class="form-label">Profile Image</label>
+                    {{ form.profile_image }}
+                  </div>
+                </div>
+                <div class="text-end mt-4">
+                  <button type="submit" class="btn btn-primary"><i class="bi bi-save me-2"></i>Save Changes</button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

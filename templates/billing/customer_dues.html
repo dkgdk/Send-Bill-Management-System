@@ -1,0 +1,87 @@
+{% extends 'base.html' %}
+{% block title %}Customer Dues — SendBill{% endblock %}
+
+{% block content %}
+<div class="app-wrapper">
+  <!-- Admin Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-section-label">Admin Menu</div>
+    <ul class="sidebar-nav">
+      <li class="nav-item"><a href="{% url 'dashboard' %}" class="nav-link"><i class="bi bi-grid-fill nav-icon"></i>Dashboard</a></li>
+      <li class="nav-item"><a href="{% url 'customer_list' %}" class="nav-link"><i class="bi bi-people nav-icon"></i>Customers</a></li>
+      <li class="nav-item"><a href="{% url 'customer_dues' %}" class="nav-link active"><i class="bi bi-cash-stack nav-icon"></i>Dues & Billing</a></li>
+      <li class="nav-item"><a href="{% url 'customer_updates' %}" class="nav-link"><i class="bi bi-bell nav-icon"></i>Daily Updates</a></li>
+      <li class="nav-item"><a href="{% url 'all_bills' %}" class="nav-link"><i class="bi bi-receipt nav-icon"></i>All Bills</a></li>
+    </ul>
+  </aside>
+
+  <main class="main-content">
+    <div class="container-fluid">
+      <div class="page-header d-flex justify-content-between align-items-end flex-wrap gap-3">
+        <div>
+          <h1 class="page-title-gradient">Customer Dues</h1>
+          <p>Manage pending payments and generate monthly bills</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-body p-0">
+          <div class="table-responsive">
+            <table class="table table-hover mb-0 align-middle">
+              <thead>
+                <tr>
+                  <th>Customer</th>
+                  <th>Mobile</th>
+                  <th>Last Bill Date</th>
+                  <th>Total Due</th>
+                  <th>Status</th>
+                  <th class="text-end">Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for customer in customers %}
+                <tr>
+                  <td>
+                    <div class="d-flex align-items-center">
+                      <div class="avatar-placeholder me-3" style="width:40px;height:40px">
+                        {{ customer.first_name|default:customer.username|make_list|first|upper }}
+                      </div>
+                      <div>
+                        <div class="fw-bold">{{ customer.full_name }}</div>
+                        <div class="text-muted small">{{ customer.email }}</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td>{{ customer.mobile }}</td>
+                  <td>{{ customer.compute_date|date:"M d, Y" }}</td>
+                  <td class="fw-bold {% if customer.total_due > 0 %}text-danger{% else %}text-success{% endif %}">
+                    ₹{{ customer.total_due }}
+                  </td>
+                  <td>
+                    {% if customer.is_verified %}
+                      <span class="badge bg-primary">Verified</span>
+                    {% else %}
+                      <span class="badge bg-secondary">Unverified</span>
+                    {% endif %}
+                  </td>
+                  <td class="text-end">
+                    <a href="{% url 'generate_bill' customer.id %}" class="btn btn-sm btn-primary" onclick="return confirm('Generate bill and update computation date for {{ customer.full_name }}?')">
+                      <i class="bi bi-receipt me-1"></i>Generate Bill
+                    </a>
+                  </td>
+                </tr>
+                {% empty %}
+                <tr>
+                  <td colspan="6" class="text-center py-5 text-muted">No active customers found.</td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+</div>
+{% endblock %}

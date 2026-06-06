@@ -1,0 +1,93 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign Up — SendBill</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/main.css' %}">
+</head>
+<body>
+  <div class="auth-wrapper" style="align-items:flex-start;padding-top:3rem">
+    <div class="auth-card animate-slide-up" style="max-width:560px">
+      <div class="auth-logo">
+        <div class="logo-icon"><i class="bi bi-person-plus-fill text-white"></i></div>
+        <h1>Create Account</h1>
+        <p>Register as a new customer</p>
+      </div>
+
+      {% if form.errors %}
+      <div class="alert alert-danger mb-3">
+        {% for field, errors in form.errors.items %}
+          {% for error in errors %}<div>{{ error }}</div>{% endfor %}
+        {% endfor %}
+      </div>
+      {% endif %}
+
+      <form method="post" action="{% url 'signup' %}">
+        {% csrf_token %}
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label">First Name</label>
+            {{ form.first_name }}
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Last Name</label>
+            {{ form.last_name }}
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Username</label>
+            {{ form.username }}
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Email</label>
+            {{ form.email }}
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Mobile</label>
+            {{ form.mobile }}
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Start Date</label>
+            {{ form.start_date }}
+          </div>
+          <div class="col-12">
+            <label class="form-label">Address</label>
+            {{ form.address }}
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">Rate (₹/Litre)</label>
+            {{ form.rate }}
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">Daily Qty (L)</label>
+            {{ form.regular_qty }}
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">Pay Based</label>
+            {{ form.pay_based }}
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Password</label>
+            {{ form.password1 }}
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Confirm Password</label>
+            {{ form.password2 }}
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary w-100 btn-lg mt-4">
+          <i class="bi bi-check-circle me-2"></i>Create Account
+        </button>
+      </form>
+
+      <div class="text-center mt-4">
+        <span style="color:var(--text-muted)">Already have an account?</span>
+        <a href="{% url 'login' %}" class="ms-1" style="color:var(--primary);font-weight:600">Sign In</a>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

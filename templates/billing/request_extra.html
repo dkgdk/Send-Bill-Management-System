@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+{% block title %}Request Extra Milk — SendBill{% endblock %}
+
+{% block content %}
+<div class="app-wrapper">
+  <div class="main-content">
+    <div class="container-fluid">
+      <div class="row justify-content-center">
+        <div class="col-lg-6 col-md-8">
+          <div class="card mt-4">
+            <div class="card-header bg-transparent border-bottom border-light p-4 text-center">
+              <div class="avatar-placeholder mx-auto mb-3" style="width:64px;height:64px;font-size:1.5rem">
+                <i class="bi bi-plus-lg"></i>
+              </div>
+              <h2 class="h3 fw-bold mb-1">Request Extra Milk</h2>
+              <p class="text-muted mb-0">Need more milk today? Place a request here.</p>
+            </div>
+            
+            <div class="card-body p-4 p-md-5">
+              <div class="alert alert-info mb-4">
+                <i class="bi bi-info-circle me-2"></i>
+                Your regular daily quantity is <strong>{{ user.regular_qty }} L</strong>. Enter the <strong>extra</strong> quantity you need.
+              </div>
+
+              <form method="post">
+                {% csrf_token %}
+                <div class="mb-4">
+                  <label class="form-label">Extra Quantity (Litres)</label>
+                  <div class="input-group input-group-lg">
+                    <input type="number" step="0.5" min="0.5" name="qty" class="form-control" placeholder="e.g. 1.0" required>
+                    <span class="input-group-text">L</span>
+                  </div>
+                </div>
+                
+                <div class="mb-4">
+                  <label class="form-label">Additional Note (Optional)</label>
+                  <textarea name="description" class="form-control" rows="3" placeholder="Any specific instructions..."></textarea>
+                </div>
+
+                <div class="d-grid">
+                  <button type="submit" class="btn btn-primary btn-lg">Submit Request</button>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          <!-- Today's requests -->
+          {% if today_requests %}
+          <div class="mt-5">
+            <h5 class="fw-bold mb-3">Today's Requests</h5>
+            <ul class="list-group">
+              {% for req in today_requests %}
+              <li class="list-group-item bg-card border-light d-flex justify-content-between align-items-center mb-2 rounded">
+                <div>
+                  <div class="fw-bold">{{ req.qty }} L Extra</div>
+                  <div class="text-muted small">{{ req.message }}</div>
+                </div>
+                <span class="badge bg-success"><i class="bi bi-check-circle me-1"></i>Requested</span>
+              </li>
+              {% endfor %}
+            </ul>
+          </div>
+          {% endif %}
+
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

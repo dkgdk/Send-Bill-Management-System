@@ -1,0 +1,73 @@
+{% extends 'base.html' %}
+{% block title %}Today's Updates — SendBill{% endblock %}
+
+{% block content %}
+<div class="app-wrapper">
+  <!-- Admin Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-section-label">Admin Menu</div>
+    <ul class="sidebar-nav">
+      <li class="nav-item"><a href="{% url 'dashboard' %}" class="nav-link"><i class="bi bi-grid-fill nav-icon"></i>Dashboard</a></li>
+      <li class="nav-item"><a href="{% url 'customer_list' %}" class="nav-link"><i class="bi bi-people nav-icon"></i>Customers</a></li>
+      <li class="nav-item"><a href="{% url 'customer_dues' %}" class="nav-link"><i class="bi bi-cash-stack nav-icon"></i>Dues & Billing</a></li>
+      <li class="nav-item"><a href="{% url 'customer_updates' %}" class="nav-link active"><i class="bi bi-bell nav-icon"></i>Daily Updates</a></li>
+    </ul>
+  </aside>
+
+  <main class="main-content">
+    <div class="container-fluid">
+      <div class="page-header">
+        <h1 class="page-title-gradient">Today's Updates</h1>
+        <p>Customer cancellations and extra quantity requests for today</p>
+      </div>
+
+      <div class="card">
+        <div class="card-body p-0">
+          <div class="table-responsive">
+            <table class="table table-hover mb-0">
+              <thead>
+                <tr>
+                  <th>Customer</th>
+                  <th>Mobile</th>
+                  <th>Time</th>
+                  <th>Quantity</th>
+                  <th>Message</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for update in updates %}
+                <tr>
+                  <td>
+                    <div class="fw-bold">{{ update.customer.full_name }}</div>
+                  </td>
+                  <td>{{ update.customer.mobile }}</td>
+                  <td>{{ update.created_at|date:"h:i A" }}</td>
+                  <td class="fw-bold">{{ update.qty }} L</td>
+                  <td class="text-muted text-truncate" style="max-width:250px">{{ update.message }}</td>
+                  <td>
+                    {% if update.is_approved %}
+                      <span class="badge bg-success">Requested Extra</span>
+                    {% else %}
+                      <span class="badge bg-danger">Cancelled</span>
+                    {% endif %}
+                  </td>
+                </tr>
+                {% empty %}
+                <tr>
+                  <td colspan="6" class="text-center py-5 text-muted">
+                    <i class="bi bi-check2-circle mb-2 d-block fs-1"></i>
+                    No updates today.
+                  </td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+</div>
+{% endblock %}

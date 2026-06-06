@@ -1,0 +1,82 @@
+{% extends 'base.html' %}
+{% block title %}Home — SendBill{% endblock %}
+
+{% block content %}
+<div class="container py-5 mt-4">
+  <div class="row align-items-center mb-5">
+    <div class="col-lg-6 text-center text-lg-start mb-4 mb-lg-0">
+      <h1 class="display-4 fw-bold mb-3 page-title-gradient">Fresh Milk Delivery<br>Simplified</h1>
+      <p class="lead text-muted mb-4">Manage your daily dairy needs, track deliveries, and pay bills online effortlessly.</p>
+      {% if not user.is_authenticated %}
+        <a href="{% url 'signup' %}" class="btn btn-primary btn-lg px-5 me-2">Get Started</a>
+        <a href="{% url 'login' %}" class="btn btn-outline-primary btn-lg px-5">Login</a>
+      {% else %}
+        <a href="{% url 'dashboard' %}" class="btn btn-primary btn-lg px-5">Go to Dashboard</a>
+      {% endif %}
+    </div>
+    <div class="col-lg-6">
+      <div id="homeCarousel" class="carousel slide shadow-lg rounded-4 overflow-hidden border border-light" data-bs-ride="carousel">
+        <div class="carousel-inner">
+          {% for slider in sliders %}
+          <div class="carousel-item {% if forloop.first %}active{% endif %}">
+            {% if slider.image %}
+              <img src="{{ slider.image.url }}" class="d-block w-100" style="height: 400px; object-fit: cover;" alt="{{ slider.name }}">
+            {% else %}
+              <div class="d-block w-100 bg-secondary d-flex align-items-center justify-content-center" style="height: 400px;">
+                <i class="bi bi-image text-white" style="font-size:4rem"></i>
+              </div>
+            {% endif %}
+            <div class="carousel-caption d-none d-md-block bg-dark bg-opacity-75 rounded-3 pb-3">
+              <h5 class="fw-bold text-white mb-1">{{ slider.name }}</h5>
+              <p class="mb-0 text-light small">{{ slider.description }}</p>
+            </div>
+          </div>
+          {% empty %}
+          <div class="carousel-item active">
+            <div class="d-block w-100 bg-dark d-flex align-items-center justify-content-center" style="height: 400px;">
+              <h3 class="text-muted">Welcome to SendBill</h3>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+        <button class="carousel-control-prev" type="button" data-bs-target="#homeCarousel" data-bs-slide="prev">
+          <span class="carousel-control-prev-icon"></span>
+        </button>
+        <button class="carousel-control-next" type="button" data-bs-target="#homeCarousel" data-bs-slide="next">
+          <span class="carousel-control-next-icon"></span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="py-5">
+    <div class="text-center mb-5">
+      <h2 class="fw-bold">Our Products</h2>
+      <p class="text-muted">Fresh from the farm to your doorstep</p>
+    </div>
+    <div class="row g-4 justify-content-center">
+      {% for product in products %}
+      <div class="col-md-4 col-sm-6">
+        <div class="card h-100 text-center animate-slide-up">
+          <div class="card-body p-4">
+            {% if product.icon %}
+              <img src="{{ product.icon.url }}" alt="{{ product.name }}" class="img-fluid mb-3 rounded-3 shadow-sm" style="height:120px; object-fit:contain">
+            {% else %}
+              <div class="avatar-placeholder mx-auto mb-3" style="width:100px;height:100px;font-size:2rem">
+                <i class="bi bi-box-seam"></i>
+              </div>
+            {% endif %}
+            <h4 class="fw-bold mb-2">{{ product.name }}</h4>
+            <p class="text-muted small mb-0">{{ product.description }}</p>
+          </div>
+        </div>
+      </div>
+      {% empty %}
+      <div class="col-12 text-center text-muted">
+        <p>No products available currently.</p>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+{% block title %}Current Bill — SendBill{% endblock %}
+
+{% block content %}
+<div class="app-wrapper">
+  <div class="main-content">
+    <div class="container-fluid">
+      <div class="page-header">
+        <h1 class="page-title-gradient">Current Bill Estimate</h1>
+        <p>Pending amount since your last generated bill</p>
+      </div>
+
+      <div class="row justify-content-center">
+        <div class="col-lg-6 col-md-8">
+          <div class="card animate-fade-in" style="border-top: 4px solid var(--primary)">
+            <div class="card-body p-4 p-md-5">
+              <div class="text-center mb-4">
+                <div class="text-uppercase text-muted fw-bold mb-2" style="letter-spacing:1px;font-size:0.8rem">
+                  {{ from_date|date:"M d, Y" }} &mdash; {{ to_date|date:"M d, Y" }}
+                </div>
+                
+                <h2 class="display-4 fw-bold text-primary mb-2">₹{{ total_due }}</h2>
+                
+                {% if status == 'Fully Paid' %}
+                  <span class="badge bg-success fs-6 px-3 py-2">Fully Paid</span>
+                {% elif status == 'Partially Paid' %}
+                  <span class="badge bg-warning fs-6 px-3 py-2 text-dark">Partially Paid</span>
+                {% elif status == 'No Records' %}
+                  <span class="badge bg-secondary fs-6 px-3 py-2">No Records Yet</span>
+                {% else %}
+                  <span class="badge bg-danger fs-6 px-3 py-2">Unpaid</span>
+                {% endif %}
+              </div>
+
+              <div class="divider"></div>
+
+              <div class="row mb-3 text-center g-3">
+                <div class="col-6">
+                  <div class="text-muted small text-uppercase">Days</div>
+                  <div class="fw-bold fs-5">{{ days }}</div>
+                </div>
+                <div class="col-6">
+                  <div class="text-muted small text-uppercase">Total Qty</div>
+                  <div class="fw-bold fs-5">{{ total_qty }} L</div>
+                </div>
+              </div>
+              
+              <ul class="list-group list-group-flush mb-4">
+                <li class="list-group-item bg-transparent d-flex justify-content-between border-light px-0 py-3">
+                  <span class="text-secondary">Total Expected Amount</span>
+                  <span class="fw-bold fs-5">₹{{ total_amount }}</span>
+                </li>
+                <li class="list-group-item bg-transparent d-flex justify-content-between border-light px-0 py-3">
+                  <span class="text-secondary">Amount Paid (Wallet)</span>
+                  <span class="fw-bold text-success fs-5">₹{{ total_paid }}</span>
+                </li>
+              </ul>
+
+              <div class="alert alert-info text-center mb-0 mt-3">
+                <i class="bi bi-info-circle me-2"></i>
+                This is an unfinalized estimate. Admin will generate final monthly bills.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+    </div>
+  </div>
+</div>
+{% endblock %}
